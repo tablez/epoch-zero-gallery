@@ -79,7 +79,7 @@ function render(){
  const first=visible[0],head=!!first&&!editing;
  $('hero').hidden=!head;
  if(head){
-  $('cover').src=first.src;$('cover').alt=first.title;
+  $('cover').style.objectPosition=['E0','E1','F1','G1','G2','A4','A5','B2'].includes(first.id)?'50% 6%':'50% 44%';$('cover').src=first.src;$('cover').alt=first.title;
   txt('name',first.title);txt('region',first.zone+'　 /　'+first.version);
   $('play').replaceChildren(el('span','disc',first.video?'▶':'＋'),el('span','',first.video?'播放实机短片　·　00:04':'查看照片'));
  }
@@ -119,7 +119,7 @@ function render(){
  grid.replaceChildren(fragment)
 }
 on('hero',()=>show(0));$('zone').onchange=e=>{zone=e.target.value;render()};$('find').oninput=render;
-let generation=0,startX=0,startY=0;
+let generation=0,startX=0,startY=0,swipedAt=-1000;
 function note(t){txt('note',t);$('note').hidden=!t}
 function stop(){generation++;film.pause();film.removeAttribute('src');film.removeAttribute('poster');film.load();film.hidden=true;$('progress').style.width='0';note('')}
 function play(){
@@ -144,14 +144,14 @@ film.oncanplay=()=>{if(!film.paused)note('')};
 film.onerror=()=>{if(film.hasAttribute('src')){film.hidden=true;$('toggle').hidden=true;note('短片未能加载，已显示照片。可点重播再试。')}};
 film.ontimeupdate=()=>{$('progress').style.width=(film.duration?100*film.currentTime/film.duration:0)+'%'};
 function toggle(){if(film.paused)play();else film.pause()}
-on('toggle',toggle);film.onclick=toggle;on('restart',()=>{if(film.error)show(current);else{film.currentTime=0;play()}});
+on('toggle',toggle);film.onclick=()=>{if(performance.now()-swipedAt>350)toggle()};on('restart',()=>{if(film.error)show(current);else{film.currentTime=0;play()}});
 on('prev',()=>show(current-1));on('next',()=>show(current+1));on('close',()=>light.close());light.onclose=stop;
 light.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))}
  if(e.code==='Space'&&!film.hidden){e.preventDefault();toggle()}
 });
 $('frame').addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
-$('frame').addEventListener('touchend',e=>{let diff=startX-e.changedTouches[0].clientX;if(Math.abs(diff)>55&&Math.abs(diff)>1.5*Math.abs(startY-e.changedTouches[0].clientY))show(current+(diff>0?1:-1))},{passive:true});
+$('frame').addEventListener('touchend',e=>{let diff=startX-e.changedTouches[0].clientX;if(Math.abs(diff)>55&&Math.abs(diff)>1.5*Math.abs(startY-e.changedTouches[0].clientY)){swipedAt=performance.now();show(current+(diff>0?1:-1))}},{passive:true});
 
 function promptAdmin(){
  const here=mode==='admin';
